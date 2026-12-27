@@ -1,0 +1,6 @@
+# File build ra (tạo lại bằng ./build.sh)
+*.exe
+*.deb
+*.zip
+KhuyenMaiTikTok-mac/
+build/

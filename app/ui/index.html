@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="vi" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo khuyến mãi TikTok</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --side: #121419; --side-2: #1d2027; --side-ink: #a6abb6;
+    --bg: #f4f5f7; --card: #fff; --line: #e6e8ec; --line2: #eff1f3;
+    --ink: #161823; --ink2: #3d4150; --dim: #6c717d; --faint: #9ca1ab;
+    --teal: #009995; --teal-dark: #007f7c; --teal-soft: #e6f6f5;
+    --red: #e5384f; --red-soft: #fdeef0; --amber: #d97706; --amber-soft: #fff6e5; --blue: #2f6fec; --blue-soft: #edf3fe; --green: #12813f; --green-soft: #e7f6ed;
+    --font: "Segoe UI", "SF Pro Text", "Noto Sans", Roboto, sans-serif;
+    --mono: "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  html { background: var(--side); }
+  body { color: var(--ink); font: 14px/1.5 var(--font); overflow: hidden; }
+  [hidden] { display: none !important; }
+  b { font-weight: 600; }
+  svg { flex: none; }
+
+  /* ---------- Màn hình khởi động ---------- */
+  #splash { position: fixed; inset: 0; z-index: 50; background: radial-gradient(ellipse at 50% 38%, #1b2a2d 0%, var(--side) 62%);
+            display: grid; place-items: center; transition: opacity .45s ease, visibility .45s; }
+  #splash.gone { opacity: 0; visibility: hidden; }
+  .boot { display: grid; justify-items: center; gap: 14px; transform: translateY(-12px); animation: rise .6s ease both; }
+  .boot .mark { width: 72px; height: 72px; border-radius: 20px; background: linear-gradient(145deg, #12b5b0, #007f7c);
+                display: grid; place-items: center; box-shadow: 0 12px 40px rgba(0, 153, 149, .35); animation: breathe 2.4s ease-in-out infinite; }
+  .boot h1 { margin: 10px 0 0; color: #fff; font-size: 22px; font-weight: 600; letter-spacing: .2px; }
+  .boot p { margin: -8px 0 0; color: #8d929d; font-size: 13px; }
+  .track { width: 240px; height: 3px; border-radius: 99px; background: #2a2e37; overflow: hidden; margin-top: 18px; }
+  #splashBar { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #12b5b0, #3fe0d0); transition: width .5s ease; }
+  #splashText { color: #8d929d; font-size: 12.5px; min-height: 19px; }
+  .ver { position: absolute; bottom: 22px; color: #555a65; font-size: 12px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(0); } }
+  @keyframes breathe { 50% { box-shadow: 0 12px 56px rgba(0, 153, 149, .55); } }
+
+  /* ---------- Khung app ---------- */
+  .shell { height: 100%; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+  .side { background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; padding: 18px 12px 14px; min-height: 0; }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 22px; }
+  .brand .mark { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(145deg, #12b5b0, #007f7c); display: grid; place-items: center; }
+  .brand b { display: block; color: #fff; font-size: 15px; line-height: 1.25; }
+  .brand small { color: #7d828d; font-size: 12px; }
+  nav { display: grid; gap: 2px; }
+  nav button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none;
+               color: var(--side-ink); font: 500 14px var(--font); text-align: left; cursor: pointer; justify-content: flex-start; box-shadow: none; }
+  nav button:hover:enabled { background: #1a1d23; color: #e3e5ea; }
+  nav button.on, nav button.on:hover:enabled { background: var(--side-2); color: #fff; }
+  nav button.on svg { color: #2fd1c8; }
+  nav .badge { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--red); color: #fff; font-size: 11.5px; line-height: 20px; text-align: center; }
+  nav .live { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #2fd1c8; box-shadow: 0 0 0 4px rgba(47, 209, 200, .18); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(47, 209, 200, 0); } }
+  .status { margin-top: auto; background: #181b21; border: 1px solid #22262e; border-radius: 10px; padding: 11px 12px; display: grid; gap: 6px; font-size: 12.5px; }
+  .status div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; flex: none; }
+  .dot.warn { background: #fbbf24; } .dot.bad { background: #f87171; } .dot.idle { background: #5b606b; } .dot.run { background: #2fd1c8; }
+
+  main { background: var(--bg); min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 14px 0 0 14px; overflow: hidden; }
+  .page { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 22px 26px 22px; gap: 16px; overflow: auto; }
+  .head { display: flex; align-items: flex-end; gap: 12px; flex: none; }
+  .head .crumb { color: var(--faint); font-size: 12.5px; }
+  .head h2 { margin: 2px 0 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
+  .head .sub { color: var(--dim); font-size: 13px; margin-top: 2px; }
+  .head .grow { flex: 1; min-width: 0; }
+  .head .actions { display: flex; gap: 8px; }
+
+  /* Nút */
+  button { font: 500 14px/1 var(--font); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px;
+           padding: 10px 16px; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, box-shadow .15s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+  button:hover:enabled { background: #f6f7f8; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .primary { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; box-shadow: 0 2px 8px rgba(0, 153, 149, .25); }
+  .primary:hover:enabled { background: var(--teal-dark); border-color: var(--teal-dark); }
+  .primary:disabled { box-shadow: none; }
+  .primary.real { background: var(--red); border-color: var(--red); box-shadow: 0 2px 8px rgba(229, 56, 79, .25); }
+  .primary.real:hover:enabled { background: #c92c41; }
+  .danger { color: var(--red); border-color: #f3c1c8; }
+  .danger:hover:enabled { background: var(--red-soft); }
+  .link { border: 0; background: none; padding: 0; color: var(--teal); font-weight: 500; }
+  .link:hover:enabled { background: none; text-decoration: underline; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+  .card-h { display: flex; align-items: center; gap: 10px; padding: 16px 18px 0; }
+  .card-h h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .card-h svg { color: var(--teal); }
+
+  #alerts { display: grid; gap: 8px; flex: none; }
+  #alerts:not(:has(:not([hidden]))) { display: none; }
+  .alert { overflow-wrap: anywhere; border: 1px solid #f6c7ce; background: var(--red-soft); color: #a3172b; border-radius: 10px; padding: 11px 14px; }
+  .alert.wait { border-color: #f5d590; background: var(--amber-soft); color: #7a4a00; font-weight: 500; }
+  .alert.tip { border-color: #c5d8fb; background: var(--blue-soft); color: #1e4fae; display: flex; gap: 12px; align-items: flex-start; }
+  .alert.tip svg { margin-top: 2px; color: var(--blue); }
+  .alert.tip b { color: #163f8f; }
+
+  /* ---------- Trang tạo khuyến mãi ---------- */
+  .work { flex: 1; min-height: 0; display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 18px; }
+  .left { overflow: auto; min-height: 0; display: flex; flex-direction: column; scrollbar-width: thin; }
+  .left .inner { padding: 14px 18px 18px; display: grid; gap: 18px; }
+  .left .inner > * { min-width: 0; }
+
+  #drop .zone { border: 1.5px dashed #c9d8d7; border-radius: 10px; background: #fafbfb; padding: 22px 16px 18px; display: grid; justify-items: center; gap: 8px; text-align: center; transition: .15s; }
+  #drop.over .zone { border-color: var(--teal); background: var(--teal-soft); }
+  .zone .ic { width: 46px; height: 46px; border-radius: 50%; background: var(--teal-soft); color: var(--teal); display: grid; place-items: center; }
+  .zone b { font-size: 14.5px; }
+  .zone small { color: var(--dim); font-size: 12.5px; line-height: 1.45; }
+  .cols { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 2px; }
+  .cols span { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: #f0f2f4; color: var(--ink2); }
+  .cols span.opt { background: none; border: 1px dashed #d4d7dc; color: var(--dim); }
+  .links { display: flex; gap: 14px; justify-content: center; font-size: 13px; margin-top: 6px; }
+  .links button { font-size: 13px; }
+
+  #fileBox { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fafbfb; }
+  #fileBox .xl { width: 38px; height: 38px; border-radius: 9px; background: #e8f5ee; color: #1d7a46; display: grid; place-items: center; flex: none; }
+  #fileBox .grow { flex: 1; min-width: 0; }
+  #file { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #fileInfo { color: var(--dim); font-size: 12.5px; }
+  #fileBox button { padding: 8px 12px; font-size: 13px; }
+
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 16px; min-width: 0; }
+  .field > label { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 7px; }
+  .field small { display: block; color: var(--dim); font-size: 12.5px; margin-top: 6px; }
+  .field small.warn { color: #b4182f; font-weight: 500; }
+  .seg { display: flex; background: #f1f2f4; border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 8px 6px; font-size: 13px; color: var(--dim); border-radius: 7px; box-shadow: none; }
+  .seg button:hover:enabled { background: rgba(255,255,255,.6); color: var(--ink); }
+  .seg button.on, .seg button.on:hover:enabled { background: #fff; color: var(--teal-dark); font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+  .seg.real button.on, .seg.real button.on:hover:enabled { color: var(--red); }
+  select { width: 100%; font: 14px var(--font); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+
+  #progress { display: grid; gap: 12px; }
+  .count { display: flex; align-items: baseline; gap: 6px; }
+  .count b { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .count span { color: var(--dim); }
+  .bar { height: 8px; border-radius: 99px; background: #eceef1; overflow: hidden; }
+  #bar { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #00a6a1, #2fd1c8); transition: width .6s ease; }
+  #steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+  #steps li { display: flex; align-items: center; gap: 10px; padding: 4px 0; color: var(--faint); font-size: 13.5px; }
+  #steps i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #d3d6db; display: grid; place-items: center; font: 600 11.5px/1 var(--font); font-style: normal; flex: none; }
+  #steps .done { color: var(--ink); }
+  #steps .done i { background: var(--teal); border-color: var(--teal); color: #fff; }
+  #steps .now { color: var(--teal-dark); font-weight: 600; }
+  #steps .now i { border-color: var(--teal); border-right-color: transparent; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #lastLog { font-size: 12.5px; color: var(--dim); background: #f7f8f9; border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; }
+  #lastLog.fail { color: #b4182f; background: var(--red-soft); } #lastLog.ok { color: var(--green); background: var(--green-soft); } #lastLog.warn { color: #9a5b00; background: var(--amber-soft); }
+  .hint { color: var(--dim); font-size: 13px; margin: 0; }
+  .hint:empty { display: none; }
+  .sep { height: 1px; background: var(--line2); margin: 0 -18px; }
+
+  .right { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .right .card-h { padding-bottom: 12px; }
+  #filters { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 18px 14px; border-bottom: 1px solid var(--line2); }
+  #filters button { border-radius: 99px; padding: 7px 13px; font-size: 13px; color: var(--ink2); box-shadow: none; }
+  #filters button em { font-style: normal; color: var(--faint); font-variant-numeric: tabular-nums; }
+  #filters button em:empty { display: none; }
+  #filters button.on, #filters button.on:hover:enabled { background: var(--ink); border-color: var(--ink); color: #fff; }
+  #filters button.on em { color: #9ca1ab; }
+  .tablewrap { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  #empty { flex: 1; display: grid; place-content: center; justify-items: center; text-align: center; gap: 8px; padding: 30px; }
+  #empty .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--teal-soft); color: var(--teal); display: grid; place-items: center; margin-bottom: 6px; }
+  #empty b { font-size: 16px; }
+  #empty span { color: var(--dim); max-width: 380px; font-size: 13.5px; }
+
+  table.list { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .list th { position: sticky; top: 0; z-index: 1; background: #fafbfb; color: var(--dim); font-weight: 600; font-size: 12.5px; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .list td { padding: 11px 12px; border-bottom: 1px solid var(--line2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+  .list th:nth-child(1), .list td:nth-child(1) { width: 62px; color: var(--faint); font-variant-numeric: tabular-nums; padding-left: 18px; }
+  .list td:nth-child(2) b, .list td:nth-child(2) span { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .list td:nth-child(2) b { font-weight: 600; }
+  .list td:nth-child(2) span { color: var(--dim); font-size: 12.5px; margin-top: 1px; }
+  .list th:nth-child(3) { width: 142px; } .list td:nth-child(3) { font-variant-numeric: tabular-nums; font-size: 13px; line-height: 1.35; white-space: normal; }
+  .list td:nth-child(3) small { color: var(--dim); font-size: 12.5px; }
+  .list th:nth-child(4) { width: 118px; } .list td:nth-child(4) { color: var(--dim); font-size: 13px; }
+  .list th:nth-child(5) { width: 32%; } .list td:nth-child(5) { white-space: normal; padding-right: 18px; }
+  .list tr:hover td { background: #fbfcfc; }
+  .list tr.group td { background: #f6f8f8; padding: 7px 18px; font-size: 12.5px; color: var(--ink2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .list tr.group b { font-weight: 600; }
+  .list tr.group span { color: var(--dim); margin-left: 6px; }
+  .list tr.group:hover td { background: #f6f8f8; }
+  .list tr.doing td { background: #f0faf9; }
+  .list tr.doing td:first-child { box-shadow: inset 3px 0 var(--teal); }
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12.5px; font-weight: 500; line-height: 1.45; }
+  .wait .tag { background: #f0f1f3; color: #5d626b; }
+  .doing .tag { background: var(--teal-soft); color: var(--teal-dark); }
+  .done .tag { background: var(--green-soft); color: var(--green); }
+  .filled .tag { background: var(--blue-soft); color: var(--blue); }
+  .unsure .tag { background: var(--amber-soft); color: #9a5b00; }
+  .error .tag, .failed .tag { background: var(--red-soft); color: #b4182f; }
+
+  /* ---------- Trang nhật ký ---------- */
+  .logcard { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  #log { flex: 1; overflow: auto; padding: 10px 0; font-size: 13px; scrollbar-width: thin; }
+  #log:empty { display: none; }
+  #log div { display: grid; grid-template-columns: 70px 18px minmax(0, 1fr) auto; gap: 8px; padding: 4px 20px; overflow-wrap: anywhere; }
+  #log time, #log em { color: var(--faint); font-style: normal; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12px; padding-top: 1px; }
+  #log b { text-align: center; }
+  #log .info { color: var(--ink2); } #log .info b { color: var(--blue); }
+  #log .step b, #log .step span b { color: var(--teal); }
+  #log .ok { color: var(--green); font-weight: 600; } #log .warn { color: #9a5b00; } #log .fail { color: #b4182f; }
+  #log .info:not(:first-child) { margin-top: 6px; }
+  #logEmpty { flex: 1; display: grid; place-content: center; color: var(--faint); }
+  #log:not(:empty) + #logEmpty { display: none; }
+
+  /* ---------- Trang shop ---------- */
+  #shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; align-content: start; }
+  .shop { padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; }
+  .shop .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; min-width: 0; }
+  .shop .meta span { flex: none; }
+  .shop .av { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 16px; flex: none; }
+  .shop .grow { min-width: 0; flex: 1; }
+  .shop b, .shop span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shop span { color: var(--dim); font-size: 12.5px; }
+  .shop em { font-style: normal; font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--teal-soft); color: var(--teal-dark); white-space: nowrap; }
+  .shop em.none { background: #f0f1f3; color: var(--faint); }
+  .shop em.live { background: var(--blue-soft); color: var(--blue); }
+
+  /* ---------- Trang hướng dẫn ---------- */
+  .doc { display: grid; gap: 16px; }
+  .doc .body { padding: 12px 18px 18px; }
+  table.example { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .example th { background: #fafbfb; text-align: left; font-weight: 600; padding: 9px 12px; border: 1px solid var(--line); }
+  .example td { padding: 8px 12px; border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .example th small { display: block; font-weight: 400; color: var(--dim); }
+  .need { color: var(--red); }
+  .muted { color: var(--dim); }
+  .notes { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--ink2); }
+  .notes li { padding-left: 18px; position: relative; }
+  .notes li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+  .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+  .flow div { counter-increment: s; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; background: #fbfcfc; display: grid; grid-template-columns: 26px 1fr; column-gap: 10px; align-content: start; }
+  .flow div::before { content: counter(s); grid-row: span 2; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--teal-soft); color: var(--teal); font-weight: 700; font-size: 13px; }
+  .flow b { font-size: 13.5px; }
+  .flow span { color: var(--dim); font-size: 12.5px; line-height: 1.45; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .box { border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .box > b { display: block; margin-bottom: 4px; font-size: 13.5px; }
+  .box.you { background: var(--amber-soft); } .box.safe { background: var(--teal-soft); }
+  .box ul { margin: 0; padding-left: 18px; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #d5d8dd; border-radius: 99px; }
+
+  @media (max-width: 1180px) { .shell { grid-template-columns: 204px minmax(0, 1fr); } .work { grid-template-columns: 320px minmax(0, 1fr); } .list th:nth-child(4), .list td:nth-child(4) { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<!-- Màn hình khởi động -->
+<div id="splash" role="status" aria-live="polite">
+  <div class="boot">
+    <div class="mark"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="#fff"/></svg></div>
+    <h1>Tạo khuyến mãi TikTok</h1>
+    <p>Tạo khuyến mãi hàng loạt cho nhiều shop</p>
+    <div class="track"><div id="splashBar"></div></div>
+    <div id="splashText">Đang khởi động…</div>
+  </div>
+  <div class="ver">Phiên bản 1.3.0</div>
+</div>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="#fff"/></svg></div>
+      <div><b>Khuyến mãi</b><small>cho TikTok Shop</small></div>
+    </div>
+    <nav>
+      <button data-page="work" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></svg>Tạo khuyến mãi<span class="live" id="navLive" hidden></span></button>
+      <button data-page="shops"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.6-5h14.8L21 9M4 9v11h16V9M3 9h18M9.5 20v-5.5h5V20"/></svg>Shop (profile)</button>
+      <button data-page="log"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Nhật ký<span class="badge" id="navBad" hidden></span></button>
+      <button data-page="guide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 2.5M12 16.8h.01"/></svg>Hướng dẫn</button>
+    </nav>
+    <div class="status">
+      <div><i class="dot" id="stShopDot"></i><span id="stShop">Đang đọc profile…</span></div>
+      <div><i class="dot warn" id="stModeDot"></i><span id="stMode">Chế độ thử · 2029</span></div>
+      <div><i class="dot idle" id="stRunDot"></i><span id="stRun">Chưa chạy</span></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Trang tạo khuyến mãi -->
+    <section class="page" id="page-work">
+      <div class="head">
+        <div class="grow">
+          <div class="crumb">Marketing · Giảm giá sản phẩm</div>
+          <h2>Tạo khuyến mãi</h2>
+          <div class="sub" id="summary">Chưa có file Excel</div>
+        </div>
+        <div class="actions">
+          <button id="save" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Thư mục kết quả</button>
+          <button class="danger" id="stop" hidden>Dừng</button>
+          <button class="primary" id="start" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg><span id="startText">Bắt đầu tạo</span></button>
+        </div>
+      </div>
+      <div id="alerts"><div class="alert" id="alert" hidden></div><div class="alert wait" id="captcha" hidden></div>
+        <div class="alert tip" id="tip" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span>Máy Mac có thể hỏi <b>mật khẩu cho "Chrome Safe Storage"</b> (chuỗi khoá). Hãy nhập mật khẩu đăng nhập máy Mac rồi bấm <b>Luôn cho phép</b>, sau đó máy sẽ không hỏi lại. Đừng bấm Từ chối: Chrome sẽ không đọc được đăng nhập và shop hiện như chưa đăng nhập.</span></div></div>
+
+      <div class="work">
+        <div class="card left">
+          <div class="card-h"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg><h3>Thêm file Excel</h3></div>
+          <div class="inner">
+            <div id="drop">
+              <div class="zone">
+                <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></div>
+                <b>Kéo thả file .xlsx vào đây</b>
+                <small>Mỗi dòng là một khuyến mãi. File cần các cột:</small>
+                <div class="cols"><span>Profile</span><span>Tên khuyến mãi</span><span>Bắt đầu</span><span>Kết thúc</span><span class="opt">Khuyến mãi mẫu</span><span class="opt">Mẫu (pattern)</span></div>
+                <button class="primary" id="pick" style="margin-top:8px">Chọn file Excel</button>
+                <div class="links"><button class="link" id="sample">Tải file mẫu</button><button class="link" data-go="guide">Xem hướng dẫn</button></div>
+              </div>
+            </div>
+            <div id="fileBox" hidden>
+              <div class="xl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 12l6 6M15 12l-6 6"/></svg></div>
+              <div class="grow"><div id="file"></div><div id="fileInfo"></div></div>
+              <button id="again">Đổi file</button>
+            </div>
+            <div class="alert" id="dropAlert" hidden></div>
+
+            <div id="progress" hidden>
+              <div class="sep"></div>
+              <div class="count"><b id="done">0</b><span id="total"></span></div>
+              <div class="bar"><div id="bar"></div></div>
+              <ol id="steps"></ol>
+              <div id="lastLog" hidden></div>
+            </div>
+
+            <div class="sep"></div>
+            <fieldset id="settings">
+              <div class="field" id="profileCard" hidden>
+                <label for="profileList">Profile Chrome của shop</label>
+                <select id="profileList"></select>
+                <small>File không có cột Profile nên mọi dòng chạy trên profile này.</small>
+              </div>
+              <div class="field">
+                <label>Chế độ</label>
+                <div class="seg" data-key="testMode"><button data-v="1">Thử (năm 2029)</button><button data-v="0">Thật</button></div>
+                <small id="modeNote"></small>
+              </div>
+              <div class="field">
+                <label>Khi chạy</label>
+                <div class="seg" data-key="dryRun"><button data-v="0">Điền và đăng</button><button data-v="1">Chỉ điền thử</button></div>
+              </div>
+              <div class="field">
+                <label>TikTok cảnh báo giảm giá quá mức</label>
+                <div class="seg" data-key="autoContinue"><button data-v="1">Tiếp tục đăng</button><button data-v="0">Bỏ qua dòng đó</button></div>
+              </div>
+            </fieldset>
+            <p class="hint" id="hint"></p>
+          </div>
+        </div>
+
+        <div class="card right">
+          <div class="card-h"><h3>Danh sách khuyến mãi</h3></div>
+          <div id="filters">
+            <button data-f="all" class="on">Tất cả <em></em></button>
+            <button data-f="wait">Chờ <em></em></button>
+            <button data-f="doing">Đang làm <em></em></button>
+            <button data-f="done">Hoàn thành <em></em></button>
+            <button data-f="bad">Lỗi / cần xem <em></em></button>
+          </div>
+          <div id="empty">
+            <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></svg></div>
+            <b id="emptyTitle">Chưa có khuyến mãi nào</b>
+            <span id="emptyText">Chọn file Excel ở khung bên trái. Mỗi dòng trong file là một khuyến mãi, app sẽ kiểm tra trước khi chạy.</span>
+          </div>
+          <div class="tablewrap" id="tableWrap" hidden>
+            <table class="list"><thead><tr><th>Dòng</th><th>Khuyến mãi · Shop</th><th>Thời gian</th><th>Mẫu</th><th>Trạng thái</th></tr></thead><tbody id="rows"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trang shop -->
+    <section class="page" id="page-shops" hidden>
+      <div class="head">
+        <div class="grow"><div class="crumb">Chrome trên máy này</div><h2>Shop (profile Chrome)</h2>
+          <div class="sub">Mỗi profile Chrome là một shop đã đăng nhập TikTok Shop. Cột Profile trong Excel ghi Gmail hoặc tên của profile.
+            Chrome của shop mở xong được giữ lại để lần chạy sau dùng tiếp, app tắt thì chúng tắt theo.</div></div>
+        <div class="actions"><button id="closeShops" hidden>Đóng Chrome các shop</button><button id="reload">Tải lại</button></div>
+      </div>
+      <div id="shopGrid"></div>
+    </section>
+
+    <!-- Trang nhật ký -->
+    <section class="page" id="page-log" hidden>
+      <div class="head">
+        <div class="grow"><div class="crumb">Lượt chạy hiện tại</div><h2>Nhật ký</h2><div class="sub" id="clock">Ghi lại từng bước app đã làm. Kết quả cũng được lưu ra file CSV.</div></div>
+      </div>
+      <div class="card logcard"><div id="log" role="log"></div><div id="logEmpty">Chưa có hoạt động nào.</div></div>
+    </section>
+
+    <!-- Trang hướng dẫn -->
+    <section class="page" id="page-guide" hidden>
+      <div class="head"><div class="grow"><div class="crumb">Bắt đầu</div><h2>Hướng dẫn</h2><div class="sub">Cách chuẩn bị file Excel và những gì app sẽ làm.</div></div>
+        <div class="actions"><button id="sample2">Tải file mẫu</button></div></div>
+      <div class="doc">
+        <div class="card">
+          <div class="card-h"><h3>File Excel cần có những cột này</h3></div>
+          <div class="body">
+            <table class="example">
+              <thead><tr>
+                <th>Profile <span class="need">*</span><small>Gmail hoặc tên profile Chrome</small></th>
+                <th>Tên khuyến mãi <span class="need">*</span><small>Tối đa 100 ký tự</small></th>
+                <th>Bắt đầu <span class="need">*</span><small>Ngày và giờ</small></th>
+                <th>Kết thúc <span class="need">*</span><small>Ngày và giờ</small></th>
+                <th>Khuyến mãi mẫu<small>Tên hoặc ID, có thể để trống</small></th>
+                <th>Mẫu (pattern)<small>Chữ có trong tên, có thể để trống</small></th>
+              </tr></thead>
+              <tbody>
+                <tr><td>shop-a@gmail.com</td><td>21:00 - 1712</td><td>17/12/2029 21:00</td><td>17/12/2029 21:10</td><td class="muted">(để trống)</td><td class="muted">(để trống)</td></tr>
+                <tr><td>shop-a@gmail.com</td><td>22:30 - 1712</td><td>17/12/2029 22:30</td><td>17/12/2029 22:40</td><td class="muted">(để trống)</td><td>22:30</td></tr>
+                <tr><td>shop-b@gmail.com</td><td>Live tối 17/12</td><td>17/12/2029 21:00</td><td>17/12/2029 23:30</td><td>Thắng 30100</td><td class="muted">(để trống)</td></tr>
+              </tbody>
+            </table>
+            <ul class="notes">
+              <li>Giờ là <b>giờ Việt Nam (GMT+7)</b>, giống trên TikTok. Có thể ghi <b>17/12/2029 21:00</b> hoặc dùng ô ngày giờ của Excel. Cũng có thể tách thành 4 cột Ngày/Giờ bắt đầu, Ngày/Giờ kết thúc.</li>
+              <li>Khuyến mãi phải dài <b>ít nhất 10 phút</b>, không quá 365 ngày, và giờ bắt đầu phải ở tương lai.</li>
+              <li><b>Khuyến mãi mẫu</b> là khuyến mãi có sẵn trong shop để lấy sản phẩm và giá ưu đãi. Để trống thì app dùng khuyến mãi "Giảm giá sản phẩm" <b>mới nhất</b> của shop đó.</li>
+              <li><b>Mẫu (pattern)</b>: app tìm khuyến mãi <b>tạo gần nhất</b> có tên chứa chữ này để sao chép (không phân biệt hoa thường, có dấu hay không). Ví dụ ghi <b>22:30</b> thì lấy cái mới nhất có "22:30" trong tên. Dùng <b>*</b> thay cho đoạn chữ bất kỳ, ví dụ <b>Live*2112</b>. Nếu đã ghi Khuyến mãi mẫu thì app dùng Khuyến mãi mẫu.</li>
+              <li>Nhiều dòng cùng một shop thì app gom lại, làm hết shop này rồi mới sang shop khác (theo thứ tự shop xuất hiện trong file). Cột Dòng vẫn là số dòng trong Excel.</li>
+              <li>Nếu ghi ID mẫu, hãy định dạng ô là <b>Text</b>. Nếu không, Excel sẽ làm tròn ID 19 chữ số và ID sẽ sai.</li>
+              <li>Không có cột Profile thì mọi dòng chạy trên một shop, chọn ở khung bên trái trang Tạo khuyến mãi.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>App làm những gì</h3></div>
+          <div class="body">
+            <div class="flow">
+              <div><b>Kiểm tra file</b><span>Dòng sai (thiếu giờ, giờ đã qua, sai profile…) được báo ngay và sẽ không chạy.</span></div>
+              <div><b>Mở Chrome của shop</b><span>Dùng đăng nhập có sẵn trong profile Chrome. Cửa sổ Chrome bạn đang dùng không bị đụng tới. Chrome của shop đã mở từ lần trước thì dùng lại, không mở thêm.</span></div>
+              <div><b>Sao chép mẫu</b><span>Chọn mẫu (theo Khuyến mãi mẫu, Mẫu (pattern) hoặc mới nhất), mở trang "Sao chép" có sẵn sản phẩm và giá.</span></div>
+              <div><b>Điền tên và giờ</b><span>Điền tên, giờ bắt đầu, giờ kết thúc, rồi kiểm tra lại cả 5 ô.</span></div>
+              <div><b>Đồng ý và đăng</b><span>TikTok cảnh báo giảm giá quá mức thì bấm "Tiếp tục đăng" (tuỳ chọn).</span></div>
+              <div><b>Lưu kết quả</b><span>Ghi ID khuyến mãi mới vào file CSV, rồi chuyển sang shop tiếp theo.</span></div>
+            </div>
+            <div class="two">
+              <div class="box you"><b>Khi nào app cần bạn</b><ul>
+                <li><b>Captcha:</b> app dừng lại và đưa cửa sổ shop lên trước. Bạn tự giải xong là app chạy tiếp.</li>
+                <li><b>Shop chưa đăng nhập:</b> bạn đăng nhập ngay trong cửa sổ đó, chỉ cần 1 lần.</li>
+                <li><b>Windows:</b> lần đầu chạy mỗi shop, hãy tắt hẳn Chrome.</li>
+                <li><b>Mac:</b> lần đầu, máy có thể hỏi mật khẩu cho "Chrome Safe Storage". Nhập mật khẩu máy Mac, chọn <b>Luôn cho phép</b>.</li></ul></div>
+              <div class="box safe"><b>An toàn</b><ul>
+                <li>Chế độ thử (bật sẵn): chỉ chạy khuyến mãi năm 2029.</li>
+                <li>Có thể chọn "Chỉ điền thử" để xem trước, không đăng.</li>
+                <li>Ô nào điền sai hoặc TikTok báo lỗi thì app không đăng dòng đó.</li></ul></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<input type="file" id="input" accept=".xlsx" hidden>
+
+<script src="xlsx.js"></script>
+<script src="robot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
